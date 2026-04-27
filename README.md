@@ -1,2 +1,41 @@
-# SafeToggleUSBDisk
-SafeToggleUSBDisk 是一个专为解决 Windows 环境下 USB 移动硬盘（特别是 WD My Passport 系列）“无法安全弹出”问题而设计的轻量级工具。
+### 🚀 项目简介
+**SafeToggleUSBDisk** 是一个专为解决 Windows 环境下 USB 移动硬盘（特别是 **WD My Passport** 系列）“无法安全弹出”问题而设计的轻量级工具。
+
+许多高性能移动硬盘被 Windows 识别为“固定磁盘”而非“可移动存储”，导致系统经常因后台进程（如 `$Extend\\$RmMetadata`、杀毒软件或索引服务）占用而拒绝弹出。本项目通过底层 `Offline/Online` 切换逻辑，强制切断占用，确保数据安全并解决物理拔出后的盘符丢失问题。
+
+### ✨ 核心功能
+* **强制解除占用**：通过 `diskpart` 物理脱机逻辑，瞬间斩断所有后台读写句柄。
+* **一键切换状态**：支持“在线（挂载）”与“脱机（安全弹出）”状态的循环切换。
+* **原生无感体验**：
+    * **无黑框运行**：编译为 `.exe` 后完全隐藏控制台窗口。
+    * **自动提权**：原生支持 UAC 管理员权限请求。
+    * **可视化选择**：提供 GUI 网格列表，防止误伤内置硬盘。
+* **高安全性**：自动过滤非 USB 总线设备，屏蔽 SATA/NVMe 系统盘。
+
+### 🛠️ 技术实现
+* **核心语言**：PowerShell
+* **底层驱动**：Windows `diskpart` 实用工具
+* **封装工具**：`ps2exe` (用于生成无控制台、带图标的独立二进制文件)
+* **安全机制**：硬件级 `BusType` 过滤，确保操作对象仅限外接存储。
+
+### 📦 快速开始
+
+#### 1. 编译环境准备（开发者）
+如果你需要从源码编译，请在管理员模式的 PowerShell 中安装依赖：
+```powershell
+Install-Module -Name ps2exe -Force
+```
+
+#### 2. 编译命令
+在项目根目录下运行，生成带图标且无黑框的 EXE：
+```powershell
+Invoke-ps2exe -inputFile ".\\SafeToggleUSBDisk.ps1" -outputFile ".\\SafeEject.exe" -noConsole -requireAdmin -iconFile ".\\disk.ico"
+```
+
+#### 3. 使用方法
+1.  **安全弹出**：运行程序 -> 选择状态为 `ONLINE` 的硬盘 -> 确定。硬盘指示灯熄灭/图标消失后，物理拔出。
+2.  **重新联机**：插上硬盘（此时系统默认不显示） -> 运行程序 -> 选择状态为 `OFFLINE` 的硬盘 -> 确定。盘符瞬间恢复。
+
+### ⚠️ 免责声明
+本工具涉及 Windows `diskpart` 底层操作。虽然已加入 USB 总线过滤保护，但用户在使用时仍应仔细核对磁盘编号与名称。作者不对因误操作导致的数据丢失负责。
+
